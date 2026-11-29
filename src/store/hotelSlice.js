@@ -57,6 +57,7 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
     if (!result?.success) {
         return rejectWithValue(result?.message || "Review could not be submitted.");
     }
+    console.log("Result", result)
     return {
         id: result.rows?.insertId,
         ratingId,
@@ -64,7 +65,8 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
         firstName: guest.firstName,
         lastName: guest.lastName,
         score,
-        text
+        text,
+        average: result.average
     };
 })
 
@@ -160,6 +162,7 @@ export const hotelSlice = createSlice({
             .addCase(createReview.fulfilled, (state, action) => {
                 state.status = "fulfilled";
                 state.reviews.push(action.payload);
+                state.hotelCurrent.score = action.payload.average
             })
             .addCase(createReview.rejected, (state, action) => {
                 state.status = "rejected";
