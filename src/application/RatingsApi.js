@@ -14,4 +14,17 @@ export default class RatingsApi {
             return [];
         }
     }
+
+    static createReviewAsync = async (token, review) => {
+        const apiUrl = import.meta.env.VITE_API_URL;
+        const response = await fetch(apiUrl + "/ratings/review", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(review)
+        });
+        return response.json();
+    }
 }

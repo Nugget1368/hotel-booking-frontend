@@ -6,6 +6,22 @@
   list-style: none;
 }
 
+.review-input {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid colors.color(border);
+  border-radius: 0.5rem;
+  background-color: colors.color(surface);
+
+  h3 {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.review-input__login {
+  margin-block: 1rem;
+}
+
 .review-list__item {
   min-width: 0;
 }

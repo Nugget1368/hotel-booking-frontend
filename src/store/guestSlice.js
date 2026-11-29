@@ -2,6 +2,7 @@ import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
 import api from "../application/api.js";
 
 const initialGuest = {
+    guestId: null,
     firstName: "",
     lastName: "",
     email: "",
@@ -40,6 +41,7 @@ export const createGuest = createAsyncThunk("guests/createGuest", async (guest, 
 
 export const loginGuest = createAsyncThunk("guests/loginGuest", async (guest, {rejectWithValue}) => {
     const result = await api.loginUserAsync(guest);
+    console.log("Login", result)
     if (!result.success || !result.rows?.token) {
         return rejectWithValue(result.message || "Login was not successful.");
     }
