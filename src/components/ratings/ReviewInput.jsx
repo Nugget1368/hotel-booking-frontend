@@ -1,19 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
-import api from "../../application/api.js";
 import { selectIsLoggedIn } from "../../store/guestSlice.js";
-import { getReviews } from "../../store/hotelSlice.js";
+import { createReview } from "../../store/hotelSlice.js";
 
 export default function ReviewInput() {
     const dispatch = useDispatch();
-    const guestCurrent = useSelector((state) => state.guests.guestCurrent);
-    const hotelCurrent = useSelector((state) => state.hotels.hotelCurrent);
+    const {hotelCurrent, status, error} = useSelector((state) => state.hotels);
     const loggedIn = useSelector(selectIsLoggedIn);
     const [score, setScore] = useState("5");
     const [text, setText] = useState("");
-    const [status, setStatus] = useState("idle");
-    const [error, setError] = useState("");
+    const [submitted, setSubmitted] = useState(false);
 
     if (!loggedIn) {
         return (
@@ -31,36 +28,23 @@ export default function ReviewInput() {
         event.preventDefault();
         const reviewText = text.trim();
         if (!reviewText) {
-            setError("Please enter a review.");
             return;
         }
-
-        setStatus("pending");
-        setError("");
-
-        try {
-            const result = await api.createReviewAsync(guestCurrent.token, {
-                ratingId: hotelCurrent.ratingId,
-                score: Number(score),
-                text: reviewText
-            });
-
-            if (!result?.success) {
-                setError(result?.message || "Review could not be submitted.");
-                setStatus("idle");
-                return;
-            }
-
+        const action = await dispatch(createReview({
+            ratingId: hotelCurrent.ratingId,
+            score: Number(score),
+            text: reviewText
+        }));
+        if (createReview.fulfilled.match(action)) {
             setText("");
-            await dispatch(getReviews(hotelCurrent.id));
-            setStatus("success");
-        } catch (requestError) {
-            setError(requestError instanceof Error ? requestError.message : "Review could not be submitted.");
-            setStatus("idle");
+            setSubmitted(true);
+        } else {
+            setSubmitted(false);
         }
+
     };
 
-    if (!hotelCurrent.ratingId || !guestCurrent.token) {
+    if (!hotelCurrent.ratingId) {
         return <p role="alert">A review cannot be submitted for this hotel right now.</p>;
     }
 
@@ -85,7 +69,10 @@ export default function ReviewInput() {
                     <textarea
                         id="review-text"
                         value={text}
-                        onChange={(event) => setText(event.target.value)}
+                        onChange={(event) => {
+                            setText(event.target.value);
+                            setSubmitted(false);
+                        }}
                         required
                         rows={4}
                     />
@@ -97,7 +84,7 @@ export default function ReviewInput() {
                 </div>
             </div>
             {error && <p role="alert">{error}</p>}
-            {status === "success" && <p role="status">Thank you for your review.</p>}
+            {submitted && <p role="status">Thank you for your review.</p>}
         </form>
     );
 }

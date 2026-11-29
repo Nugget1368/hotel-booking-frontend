@@ -1,7 +1,7 @@
-import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../application/api.js";
 
-export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, {rejectWithValue}) => {
+export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, { rejectWithValue }) => {
     const result = await api.getHotelsAsync();
     if (!Array.isArray(result)) {
         return rejectWithValue("Hotels could not be loaded.");
@@ -9,7 +9,7 @@ export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, {rej
     return result;
 })
 
-export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (hotelId, {rejectWithValue}) => {
+export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (hotelId, { rejectWithValue }) => {
     const result = await api.getHotelByIdAsync(hotelId);
     if (!result) {
         return rejectWithValue("Hotel could not be loaded.");
@@ -17,7 +17,7 @@ export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (h
     return result;
 })
 
-export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, {getState, rejectWithValue}) => {
+export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, { getState, rejectWithValue }) => {
     const token = getState().guests.guestCurrent.token;
     const result = await api.createHotelAsync(hotel, token);
 
@@ -27,7 +27,7 @@ export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, 
     return result;
 })
 
-export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, {getState, rejectWithValue}) => {
+export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, { getState, rejectWithValue }) => {
     const token = getState().guests.guestCurrent.token;
     const result = await api.updateHotelAsync(hotel, token);
     if (!result?.success) {
@@ -36,15 +36,37 @@ export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, 
     return result;
 })
 
-export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, {rejectWithValue}) => {
+export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, { rejectWithValue }) => {
     const result = await api.getReviewsAll(hotelId);
-    if(!result?.success) {
+    if (!result?.success) {
         return rejectWithValue(result?.message || "Reviews not found.");
     }
     return result.rows;
 })
 
-
+export const createReview = createAsyncThunk("hotels/createReview", async (
+    { ratingId, score, text },
+    { getState, rejectWithValue }
+) => {
+    const guest = getState().guests.guestCurrent;
+    const token = guest.token;
+    if (!token) {
+        return rejectWithValue("Log in to submit a review.");
+    }
+    const result = await api.createReviewAsync(token, { ratingId, score, text });
+    if (!result?.success) {
+        return rejectWithValue(result?.message || "Review could not be submitted.");
+    }
+    return {
+        id: result.rows?.insertId,
+        ratingId,
+        guestId: guest.guestId,
+        firstName: guest.firstName,
+        lastName: guest.lastName,
+        score,
+        text
+    };
+})
 
 const initialState = {
     hotels: [],
@@ -131,8 +153,20 @@ export const hotelSlice = createSlice({
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })
+            .addCase(createReview.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(createReview.fulfilled, (state, action) => {
+                state.status = "fulfilled";
+                state.reviews.push(action.payload);
+            })
+            .addCase(createReview.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
     }
 })
 
-export const {setHotels, setRatingId, setHotelCurrent} = hotelSlice.actions;
+export const { setHotels, setRatingId, setHotelCurrent } = hotelSlice.actions;
 export default hotelSlice.reducer
