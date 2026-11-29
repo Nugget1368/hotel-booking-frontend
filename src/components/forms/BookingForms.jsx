@@ -7,11 +7,12 @@ import ReservationForm from "./ReservationForm.jsx"
 import HotelArticle from "../HotelArticle.jsx";
 import { setHotelCurrent } from "../../store/hotelSlice.js";
 import ReviewList from "../ratings/ReviewList.jsx";
+import { selectIsLoggedIn } from "../../store/guestSlice.js";
 
 
 export default function BookingForms() {
     const guestCurrent = useSelector((state) => state.guests.guestCurrent);
-    const loggedIn = Boolean(guestCurrent.token);
+    const loggedIn = useSelector(selectIsLoggedIn);
     const {hotelCurrent, hotels, status, error} = useSelector((state) => state.hotels);
     const [formData, setFormData] = useState({
         firstName: "",

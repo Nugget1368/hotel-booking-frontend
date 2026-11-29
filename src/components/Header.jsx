@@ -1,12 +1,12 @@
 import { Link } from "react-router"
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
-import { logoutGuest } from "../store/guestSlice.js";
+import { logoutGuest, selectIsLoggedIn } from "../store/guestSlice.js";
 
 const Header = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const loggedIn = Boolean(useSelector((state) => state.guests.guestCurrent.token));
+  const loggedIn = useSelector(selectIsLoggedIn);
 
   const logout = () => {
     dispatch(logoutGuest());

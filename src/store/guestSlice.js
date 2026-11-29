@@ -16,6 +16,8 @@ const initialState = {
     error: null,
 }
 
+export const selectIsLoggedIn = (state) => Boolean(state.guests.guestCurrent.token);
+
 export const fetchGuests = createAsyncThunk("guests/fetchGuests", async (_, {getState}) => {
     return await api.getAllGuestsAsync(getState().guests.guestCurrent.token);
 })

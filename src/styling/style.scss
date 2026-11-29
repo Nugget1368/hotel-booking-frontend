@@ -6,6 +6,7 @@
 @use "./slider";
 @use "./bookingForm";
 @use "./hotelsPage";
+@use "./reviewItem";
 
 :root {
   @include colors.theme-light;

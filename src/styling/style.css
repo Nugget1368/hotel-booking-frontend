@@ -401,6 +401,51 @@
   box-sizing: border-box;
 }
 
+.review-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.review-list__item {
+  min-width: 0;
+}
+
+.review-item {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background-color: var(--color-surface);
+}
+
+.review-item__name {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.review-item__header {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0;
+}
+.review-item__header h4 {
+  margin: 0;
+}
+
+.review-item__text {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.review-item__score {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 :root {
   color-scheme: light;
   --color-background: #f6f8f6;
