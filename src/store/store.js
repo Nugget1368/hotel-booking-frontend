@@ -1,7 +1,25 @@
-import {configureStore} from "@reduxjs/toolkit";
+import {configureStore, createListenerMiddleware} from "@reduxjs/toolkit";
 import hotelReducer from './hotelSlice.js';
 import reservationReducer from './reservationSlice.js';
-import guestReducer from './guestSlice.js';
+import guestReducer, {loginGuest, logoutGuest} from './guestSlice.js';
+import {MySessionStorage} from "../application/localStorage.js";
+
+const sessionListener = createListenerMiddleware();
+
+sessionListener.startListening({
+    actionCreator: loginGuest.fulfilled,
+    effect: (action) => {
+        MySessionStorage.saveUserInfo(action.payload.rows);
+        MySessionStorage.setUserToken(action.payload.rows.token);
+    }
+});
+
+sessionListener.startListening({
+    actionCreator: logoutGuest,
+    effect: () => {
+        MySessionStorage.removeUser();
+    }
+});
 
 export const store = configureStore({
     reducer: {
@@ -9,4 +27,6 @@ export const store = configureStore({
         reservations: reservationReducer,
         guests: guestReducer,
     },
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware().prepend(sessionListener.middleware),
 })

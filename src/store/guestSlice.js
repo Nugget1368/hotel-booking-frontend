@@ -1,5 +1,6 @@
 import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
 import api from "../application/api.js";
+import {MySessionStorage} from "../application/localStorage.js";
 
 const initialGuest = {
     guestId: null,
@@ -9,13 +10,17 @@ const initialGuest = {
     phone: "",
     token: ""
 };
-const initialState = {
-    guestCurrent: initialGuest,
+const initialState = () => ({
+    guestCurrent: {
+        ...initialGuest,
+        ...(MySessionStorage.getUserInfo() ?? {}),
+        token: MySessionStorage.getUserToken() ?? ""
+    },
     guestAll: [],
     guestRole: "",
     status: "idle",
     error: null,
-}
+});
 
 export const selectIsLoggedIn = (state) => Boolean(state.guests.guestCurrent.token);
 
@@ -41,7 +46,6 @@ export const createGuest = createAsyncThunk("guests/createGuest", async (guest, 
 
 export const loginGuest = createAsyncThunk("guests/loginGuest", async (guest, {rejectWithValue}) => {
     const result = await api.loginUserAsync(guest);
-    console.log("Login", result)
     if (!result.success || !result.rows?.token) {
         return rejectWithValue(result.message || "Login was not successful.");
     }
