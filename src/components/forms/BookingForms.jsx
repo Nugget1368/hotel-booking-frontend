@@ -6,6 +6,7 @@ import CreateAccountForm from "./CreateAccountForm.jsx"
 import ReservationForm from "./ReservationForm.jsx"
 import HotelArticle from "../HotelArticle.jsx";
 import { setHotelCurrent } from "../../store/hotelSlice.js";
+import ReviewList from "../ratings/ReviewList.jsx";
 
 
 export default function BookingForms() {
@@ -104,6 +105,9 @@ export default function BookingForms() {
                     <HotelArticle showDetails hotel={hotelCurrent}/>
                     {status === "rejected" && error && <p role="alert">{error}</p>}
                 </div>
+            </article>
+            <article>
+                <ReviewList/>
             </article>
         </>
     );
