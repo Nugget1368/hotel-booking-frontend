@@ -35,6 +35,8 @@ export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, 
     return result;
 })
 
+
+
 const initialState = {
     hotels: [],
     ratingId: 0,

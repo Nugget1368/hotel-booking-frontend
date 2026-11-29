@@ -33,10 +33,14 @@ export default function HotelArticle(props) {
             </div>
 
             <div className="card__content">
-                {children &&
+                {children ?
                     <div className="card__actions">
                         <HotelRating score={hotel.score} />
                         {children}
+                    </div>
+                    :
+                    <div className="card__actions">
+                        <HotelRating score={hotel.score} />
                     </div>}
             </div>
         </Card>
