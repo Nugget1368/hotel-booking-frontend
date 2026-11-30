@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
-import {getReviewGuest, getReviews} from "../../store/hotelSlice.js";
+import {getReviewGuest, getReviews, deleteReviewGuest} from "../../store/hotelSlice.js";
 import ReviewItem from './ReviewItem.jsx';
 import ReviewInput from './ReviewInput.jsx';
 
@@ -15,9 +15,13 @@ export default function ReviewList() {
         }, [hotelCurrent]
     )
 
+    const deleteReview = (id) => {
+        dispatch(deleteReviewGuest(id))
+    }
+
     return (
         <>
-            {reviewGuest ? <div className="review-list__guest-review"><h3>Your Comment</h3><ReviewItem review={reviewGuest}/></div> : <ReviewInput/>}
+            {reviewGuest ? <div className="review-list__guest-review"><h3>Your Comment</h3><ReviewItem review={reviewGuest} onDeleteReview={deleteReview}/></div> : <ReviewInput/>}
             <ul className="review-list">
                 {reviews.map((review) => (
                     <li className="review-list__item" key={review?.id}>

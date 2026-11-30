@@ -79,6 +79,21 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
     };
 })
 
+export const deleteReviewGuest = createAsyncThunk("hotels/deleteReviewGuest", async (
+    id,
+    { getState, rejectWithValue }
+) => {
+    const guest = getState().guests.guestCurrent;
+    const token = guest.token;
+    const result = await api.delteReviewGuestAsync(token, id);
+    if (!result?.success) {
+        return rejectWithValue(result?.message || "Review could not be submitted.");
+    }
+    return {
+        success: true
+    };
+})
+
 const initialState = {
     hotels: [],
     hotelCurrent: {},
@@ -174,15 +189,31 @@ export const hotelSlice = createSlice({
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })
-            .addCase(getReviewGuest.pending, (state) =>{
+            .addCase(getReviewGuest.pending, (state) => {
                 state.status = "pending";
                 state.error = null;
             })
-            .addCase(getReviewGuest.fulfilled, (state, action) =>{
+            .addCase(getReviewGuest.fulfilled, (state, action) => {
                 state.status = "fulfilled";
                 state.reviewGuest = action.payload[0];
             })
-            .addCase(getReviewGuest.rejected, (state, action) =>{
+            .addCase(getReviewGuest.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
+            .addCase(deleteReviewGuest.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(deleteReviewGuest.fulfilled, (state, action) => {
+                state.status = "fulfilled";
+                console.log("reviewGuest id:", state.reviewGuest.id)
+                console.log("before :", state.reviews)
+                state.reviews = state.reviews.filter((x) => x.id !== state.reviewGuest.id)
+                console.log("reviewList id:", state.reviews)
+                state.reviewGuest = null
+            })
+            .addCase(deleteReviewGuest.rejected, (state, action) => {
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })

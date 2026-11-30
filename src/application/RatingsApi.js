@@ -32,6 +32,19 @@ export default class RatingsApi {
         }
     }
 
+    static delteReviewGuestAsync = async (token, id) => {
+        const apiUrl = import.meta.env.VITE_API_URL;
+        const response = await fetch(apiUrl + "/ratings/reviews/" + id, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            }
+        });
+        return response.json();
+    }
+
+    
     static createReviewAsync = async (token, review) => {
         const apiUrl = import.meta.env.VITE_API_URL;
         const response = await fetch(apiUrl + "/ratings/review", {
