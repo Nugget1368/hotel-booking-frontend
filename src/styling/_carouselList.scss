@@ -1,0 +1,54 @@
+@use "./colors";
+
+.carousel-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.carousel-list__viewport {
+  width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.carousel-list__track {
+  display: flex;
+}
+
+.carousel-list__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.carousel-list__controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  button {
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: colors.color(secondary);
+    color: colors.color(on-secondary);
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline: 2px solid colors.color(focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
