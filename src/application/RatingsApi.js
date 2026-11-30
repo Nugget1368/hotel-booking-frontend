@@ -9,9 +9,26 @@ export default class RatingsApi {
                 }
             });
             return response.json();
-        }
-        catch {
+        } catch {
             return [];
+        }
+    }
+
+    static getReviewGuest = async (ratingId, token) => {
+        const apiUrl = import.meta.env.VITE_API_URL;
+        try{
+            let response = await fetch(apiUrl + `/ratings/reviews/guest/` + ratingId, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+            })
+            return response.json();
+        }
+        catch(err) {
+            console.log(err);
+            return null;
         }
     }
 

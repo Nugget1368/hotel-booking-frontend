@@ -2,16 +2,16 @@ import Card from "./Card"
 import HotelRating from "./HotelRating.jsx";
 
 export default function HotelArticle(props) {
-    const { hotel, children, showDetails = false } = props;
+    const {hotel, children, showDetails = false} = props;
 
     return (
         <Card as="article" className="card--wide">
             <div className="card__main">
                 <div className="card__image">
                     {hotel?.img && hotel.img !== "" ?
-                        <img src={`data:${hotel.imgType};base64,${hotel.img}`} alt={hotel.name} />
+                        <img src={`data:${hotel.imgType};base64,${hotel.img}`} alt={hotel.name}/>
                         :
-                        <img src="https://via.placeholder.com/150" alt={hotel?.name} />}
+                        <img src="https://via.placeholder.com/150" alt={hotel?.name}/>}
                 </div>
                 <div className="card__hotel-info">
                     <header className="card__header">
@@ -34,13 +34,15 @@ export default function HotelArticle(props) {
 
             <div className="card__content">
                 {children ?
-                    <div className="card__actions">
-                        <HotelRating score={hotel?.score} />
-                        {children}
+                    <div className="card__content__children">
+                            <HotelRating score={hotel?.score}/>
+                        <div className="card__actions">
+                            {children}
+                        </div>
                     </div>
                     :
-                    <div className="card__actions">
-                        <HotelRating score={hotel?.score} />
+                    <div className="card__content__children">
+                        <HotelRating score={hotel?.score}/>
                     </div>}
             </div>
         </Card>

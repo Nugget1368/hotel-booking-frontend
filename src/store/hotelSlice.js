@@ -44,6 +44,16 @@ export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, 
     return result.rows;
 })
 
+export const getReviewGuest = createAsyncThunk("hotels/getGuestReview", async (id, { rejectWithValue, getState }) => {
+    const guest = getState().guests.guestCurrent;
+    const token = guest.token;
+    const result = await api.getReviewGuest(id, token);
+    if (!result?.success) {
+        return rejectWithValue(result?.message || "Review not found.");
+    }
+    return result.rows;
+})
+
 export const createReview = createAsyncThunk("hotels/createReview", async (
     { ratingId, score, text },
     { getState, rejectWithValue }
@@ -57,7 +67,6 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
     if (!result?.success) {
         return rejectWithValue(result?.message || "Review could not be submitted.");
     }
-    console.log("Result", result)
     return {
         id: result.rows?.insertId,
         ratingId,
@@ -72,9 +81,9 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
 
 const initialState = {
     hotels: [],
-    ratingId: 0,
     hotelCurrent: {},
     reviews: [],
+    reviewGuest: null,
     status: "idle",
     error: null,
 }
@@ -86,9 +95,6 @@ export const hotelSlice = createSlice({
         //Actions
         setHotels: (state, action) => {
             state.hotels = action.payload
-        },
-        setRatingId: (state, action) => {
-            state.ratingId = action.payload
         },
         setHotelCurrent: (state, action) => {
             state.hotelCurrent = action.payload
@@ -165,6 +171,18 @@ export const hotelSlice = createSlice({
                 state.hotelCurrent.score = action.payload.average
             })
             .addCase(createReview.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
+            .addCase(getReviewGuest.pending, (state) =>{
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(getReviewGuest.fulfilled, (state, action) =>{
+                state.status = "fulfilled";
+                state.reviewGuest = action.payload[0];
+            })
+            .addCase(getReviewGuest.rejected, (state, action) =>{
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })
