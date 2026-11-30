@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import ReservationsList from "../components/reservations/ReservationsList"
+import Reservation from "../components/reservations/Reservation"
+import Card from "../components/Card"
 import { useEffect, useState } from "react"
 import HotelArticle from "../components/HotelArticle"
 import HotelList from "../components/HotelList"
@@ -32,10 +33,23 @@ const HotelsPage = () => {
     return (
         <>
             {token && reservations && reservations.length > 0 &&
-                <div className="my-reservations">
-                    <h2>My Reservations</h2>
-                    <ReservationsList reservations={reservations} />
-                </div>
+                <section className="my-reservations">
+                    <header>
+                        <h3>My Reservations</h3>
+                    </header>
+                    <CarouselList
+                        list={reservations.map((reservation, index) => (
+                            <Card
+                                as="article"
+                                key={reservation.reservationId || index}
+                            >
+                                <div className="column">
+                                    <Reservation reservation={reservation} />
+                                </div>
+                            </Card>
+                        ))}
+                    />
+                </section>
             }
             <section>
                 <header>
@@ -53,7 +67,7 @@ const HotelsPage = () => {
                     ))}
                 />
             </section>
-        <section>
+            <section>
                 <header>
                     <h3>Our Recomendations</h3>
                 </header>

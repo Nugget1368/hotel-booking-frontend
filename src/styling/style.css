@@ -359,7 +359,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.25rem;
   box-sizing: border-box;
-  padding: 2rem;
 }
 
 .hotel-list__show-more {
@@ -487,11 +486,6 @@
 }
 .carousel-list__controls button:last-child::after {
   content: "→";
-}
-
-.my-reservations {
-  padding: 2rem;
-  box-sizing: border-box;
 }
 
 .review-list {
@@ -800,7 +794,7 @@ h4 {
 }
 
 article,
-header {
+header, section {
   box-sizing: border-box;
   padding: 0.5rem 1rem;
 }
