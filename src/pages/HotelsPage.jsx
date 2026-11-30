@@ -14,6 +14,7 @@ const HotelsPage = () => {
     const topRatedHotels = [...hotels].sort(
         (a, b) => Number(b.score ?? 0) - Number(a.score ?? 0)
     );
+    const recommendedHotels = [...hotels].slice(-7);
     const token = useSelector((state) => state.guests.guestCurrent.token);
     let dispatch = useDispatch();
 
@@ -40,6 +41,22 @@ const HotelsPage = () => {
                 </header>
                 <CarouselList
                     list={topRatedHotels.map((hotel, index) => (
+                        <HotelArticle
+                            key={`hotel-${hotel.hotelId || index}`}
+                            hotel={hotel}
+                        >
+                            <Link className="btn btn--primary" to={`/booking?hotelId=${hotel.id}`}>Book
+                                This</Link>
+                        </HotelArticle>
+                    ))}
+                />
+            </section>
+        <section>
+                <header>
+                    <h3>Our Recomendations</h3>
+                </header>
+                <CarouselList
+                    list={recommendedHotels.map((hotel, index) => (
                         <HotelArticle
                             key={`hotel-${hotel.hotelId || index}`}
                             hotel={hotel}
