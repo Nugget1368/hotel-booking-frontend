@@ -362,6 +362,12 @@
   padding: 2rem;
 }
 
+.hotel-list__show-more {
+  display: flex;
+  justify-content: center;
+  margin: 0 2rem 2rem;
+}
+
 .reservations-list {
   display: flex;
   flex-flow: row wrap;
@@ -796,7 +802,7 @@ h4 {
 article,
 header {
   box-sizing: border-box;
-  padding: 0rem 1rem;
+  padding: 0.5rem 1rem;
 }
 
 ul {

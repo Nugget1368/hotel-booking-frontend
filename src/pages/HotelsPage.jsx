@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import ReservationsList from "../components/reservations/ReservationsList"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import HotelArticle from "../components/HotelArticle"
 import HotelList from "../components/HotelList"
 import { useSelector, useDispatch } from "react-redux";
@@ -11,10 +11,12 @@ import CarouselList from "../components/CarouselList.jsx";
 const HotelsPage = () => {
     const { hotels, hotelCurrent, status, error } = useSelector((state) => state.hotels);
     const { reservations } = useSelector((state) => state.reservations);
+    const [visibleHotelCount, setVisibleHotelCount] = useState(8);
     const topRatedHotels = [...hotels].sort(
         (a, b) => Number(b.score ?? 0) - Number(a.score ?? 0)
     );
     const recommendedHotels = [...hotels].slice(-7);
+    const visibleHotels = hotels.slice(0, visibleHotelCount);
     const token = useSelector((state) => state.guests.guestCurrent.token);
     let dispatch = useDispatch();
 
@@ -72,7 +74,7 @@ const HotelsPage = () => {
                 <HotelList>
                     {status === "pending" ? <div><p>Loading...</p></div> :
                         status === "error" ? <div>An error has occurred</div> :
-                            hotels && hotels.map((hotel, index) => (
+                            visibleHotels.map((hotel, index) => (
                                 <HotelArticle
                                     key={`hotel-${hotel.hotelId || index}`}
                                     hotel={hotel}
@@ -83,6 +85,17 @@ const HotelsPage = () => {
                             ))
                     }
                 </HotelList>
+                {visibleHotelCount < hotels.length && (
+                    <div className="hotel-list__show-more">
+                        <button
+                            type="button"
+                            className="btn btn--primary"
+                            onClick={() => setVisibleHotelCount((count) => count + 8)}
+                        >
+                            Show more
+                        </button>
+                    </div>
+                )}
             </section>
         </>
     )
