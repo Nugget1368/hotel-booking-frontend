@@ -180,6 +180,13 @@
 .card__actions {
   display: flex;
   flex-flow: row wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.card__content__children{
+  display: flex;
+  flex-flow: row wrap;
   justify-content: space-between;
   gap: 0.25rem;
 }

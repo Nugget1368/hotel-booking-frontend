@@ -5,7 +5,7 @@ import api from "../../application/api.js"
 import CreateAccountForm from "./CreateAccountForm.jsx"
 import ReservationForm from "./ReservationForm.jsx"
 import HotelArticle from "../HotelArticle.jsx";
-import { setHotelCurrent } from "../../store/hotelSlice.js";
+import { fetchHotelById, setHotelCurrent } from "../../store/hotelSlice.js";
 import ReviewList from "../ratings/ReviewList.jsx";
 import { selectIsLoggedIn } from "../../store/guestSlice.js";
 
@@ -13,7 +13,7 @@ import { selectIsLoggedIn } from "../../store/guestSlice.js";
 export default function BookingForms() {
     const guestCurrent = useSelector((state) => state.guests.guestCurrent);
     const loggedIn = useSelector(selectIsLoggedIn);
-    const {hotelCurrent, hotels, status, error} = useSelector((state) => state.hotels);
+    const { hotelCurrent, hotels, status, error } = useSelector((state) => state.hotels);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -28,7 +28,8 @@ export default function BookingForms() {
     const [searchParams] = useSearchParams();
     const dispatch = useDispatch();
     const hotelIdParam = searchParams.get("hotelId");
-    const hotelId = hotelIdParam === null ? null : Number(hotelIdParam);
+    const parsedHotelId = hotelIdParam === null ? null : Number(hotelIdParam);
+    const hotelId = Number.isInteger(parsedHotelId) && parsedHotelId > 0 ? parsedHotelId : null;
 
     useEffect(() => {
         if (loggedIn) {
@@ -51,13 +52,23 @@ export default function BookingForms() {
     }, [loggedIn, guestCurrent.firstName, guestCurrent.lastName, guestCurrent.email, guestCurrent.phone]);
 
     useEffect(() => {
-        if (hotelId !== null) {
-            let current = hotels.find((h) => h.id === hotelId)
-            dispatch(setHotelCurrent(current))
+        if (hotelId === null) {
+            dispatch(setHotelCurrent({}));
+            return;
+        }
+
+        const current = hotels.find((hotel) => hotel.id === hotelId);
+        if (current) {
+            dispatch(setHotelCurrent(current));
+        } else if (hotels.length === 0) {
+            dispatch(fetchHotelById(hotelId));
         } else {
             dispatch(setHotelCurrent({}));
         }
-    }, [dispatch, hotelId])
+        return () =>{
+            dispatch(setHotelCurrent(null))
+        }
+    }, [dispatch, hotelId, hotels]);
 
     const CreateReservation = async (e) => {
         e.preventDefault();
@@ -103,12 +114,13 @@ export default function BookingForms() {
                             />
                         </fieldset>
                     </form>
-                    <HotelArticle showDetails hotel={hotelCurrent}/>
+                    <HotelArticle showDetails hotel={hotelCurrent} />
                     {status === "rejected" && error && <p role="alert">{error}</p>}
                 </div>
             </article>
             <article>
-                <ReviewList/>
+                <h2>Reviews</h2>
+                <ReviewList />
             </article>
         </>
     );
