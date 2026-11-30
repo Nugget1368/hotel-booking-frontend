@@ -18,13 +18,20 @@
 }
 
 .carousel-list__track {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min(100%, 15rem), 1fr);
+  gap: 0.25rem;
 }
 
 .carousel-list__slide {
-  flex: 0 0 100%;
+  display: flex;
   min-width: 0;
   scroll-snap-align: start;
+
+  > * {
+    flex: 1;
+  }
 }
 
 .carousel-list__controls {
