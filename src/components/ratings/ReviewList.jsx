@@ -11,14 +11,17 @@ export default function ReviewList() {
     const hotelId = hotelCurrent?.id;
     const ratingId = hotelCurrent?.ratingId;
 
-    useEffect(() => {
-        if (hotelId) {
-            dispatch(getReviews(hotelId));
-        }
-        if (token !== "" && ratingId) {
-            dispatch(getReviewGuest(ratingId));
-        }
-    }, [dispatch, hotelId, ratingId]);
+useEffect(() => {
+    console.log("useEffect körs", { hotelId, ratingId, token });
+
+    if (hotelId) {
+        dispatch(getReviews(hotelId));
+    }
+
+    if (token && ratingId) {
+        dispatch(getReviewGuest(ratingId));
+    }
+}, [dispatch, hotelId, ratingId, token]);
 
     const deleteReview = (id) => {
         dispatch(deleteReviewGuest(id))

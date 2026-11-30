@@ -185,6 +185,7 @@ export const hotelSlice = createSlice({
                 state.status = "fulfilled";
                 state.reviews.push(action.payload);
                 state.hotelCurrent.score = action.payload.average
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? { ...h, score: action.payload.average } : h)
             })
             .addCase(createReview.rejected, (state, action) => {
                 state.status = "rejected";
@@ -210,7 +211,7 @@ export const hotelSlice = createSlice({
                 state.status = "fulfilled";
                 state.reviews = state.reviews.filter((x) => x.id !== state.reviewGuest.id)
                 state.hotelCurrent.score = action.payload.average
-                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? {...h, score: action.payload.average} : h)
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? { ...h, score: action.payload.average } : h)
                 state.reviewGuest = null
             })
             .addCase(deleteReviewGuest.rejected, (state, action) => {
