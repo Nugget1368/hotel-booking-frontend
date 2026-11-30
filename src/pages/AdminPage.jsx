@@ -8,7 +8,7 @@ import HotelList from "../components/HotelList"
 import ReservationItem from "../components/reservations/ReservationItem"
 import {useSelector, useDispatch} from "react-redux";
 import {fetchGuests} from "../store/guestSlice.js";
-import {fetchHotels} from "../store/hotelSlice.js";
+import {fetchHotels, deleteHotel} from "../store/hotelSlice.js";
 import {fetchReservationsAll} from "../store/reservationSlice.js";
 
 const AdminPage = () => {
@@ -53,7 +53,7 @@ const AdminPage = () => {
                                         showDetails
                                     >
                                         <button className="btn btn--warning">Edit</button>
-                                        <button className="btn btn--danger">Delete</button>
+                                        <button className="btn btn--danger" onClick={() => dispatch(deleteHotel(hotel.id))}>Delete</button>
                                     </HotelArticle>
                                 )
                             })

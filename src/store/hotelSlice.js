@@ -1,7 +1,8 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
 import api from "../application/api.js";
+import {MySessionStorage} from "../application/localStorage.js"
 
-export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, { rejectWithValue }) => {
+export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, {rejectWithValue}) => {
     const result = await api.getHotelsAsync();
     if (!Array.isArray(result)) {
         return rejectWithValue("Hotels could not be loaded.");
@@ -9,7 +10,7 @@ export const fetchHotels = createAsyncThunk("hotels/fetchHotels", async (_, { re
     return result;
 })
 
-export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (hotelId, { rejectWithValue }) => {
+export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (hotelId, {rejectWithValue}) => {
     const result = await api.getHotelByIdAsync(hotelId);
     if (!result) {
         return rejectWithValue("Hotel could not be loaded.");
@@ -17,7 +18,7 @@ export const fetchHotelById = createAsyncThunk("hotels/fetchHotelById", async (h
     return result;
 })
 
-export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, { getState, rejectWithValue }) => {
+export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, {getState, rejectWithValue}) => {
     const token = getState().guests.guestCurrent.token;
     const result = await api.createHotelAsync(hotel, token);
 
@@ -27,7 +28,16 @@ export const createHotel = createAsyncThunk("hotels/createHotel", async (hotel, 
     return result;
 })
 
-export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, { getState, rejectWithValue }) => {
+export const deleteHotel = createAsyncThunk("hotels/deleteHotel", async (hotelId, {getState, rejectWithValue}) => {
+    const token = MySessionStorage.getUserToken()
+    const result = await api.deleteHotelAsync(hotelId, token);
+    if (!result?.success) {
+        return rejectWithValue(result?.message || "Hotel could not be deleted.");
+    }
+    return result;
+})
+
+export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, {getState, rejectWithValue}) => {
     const token = getState().guests.guestCurrent.token;
     const result = await api.updateHotelAsync(hotel, token);
     if (!result?.success) {
@@ -36,7 +46,7 @@ export const updateHotel = createAsyncThunk("hotels/updateHotel", async (hotel, 
     return result;
 })
 
-export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, { rejectWithValue }) => {
+export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, {rejectWithValue}) => {
     const result = await api.getReviewsAll(hotelId);
     if (!result?.success) {
         return rejectWithValue(result?.message || "Reviews not found.");
@@ -44,7 +54,7 @@ export const getReviews = createAsyncThunk("hotels/getReviews", async (hotelId, 
     return result.rows;
 })
 
-export const getReviewGuest = createAsyncThunk("hotels/getGuestReview", async (id, { rejectWithValue, getState }) => {
+export const getReviewGuest = createAsyncThunk("hotels/getGuestReview", async (id, {rejectWithValue, getState}) => {
     const guest = getState().guests.guestCurrent;
     const token = guest.token;
     const result = await api.getReviewGuest(id, token);
@@ -55,15 +65,15 @@ export const getReviewGuest = createAsyncThunk("hotels/getGuestReview", async (i
 })
 
 export const createReview = createAsyncThunk("hotels/createReview", async (
-    { ratingId, score, text },
-    { getState, rejectWithValue }
+    {ratingId, score, text},
+    {getState, rejectWithValue}
 ) => {
     const guest = getState().guests.guestCurrent;
     const token = guest.token;
     if (!token) {
         return rejectWithValue("Log in to submit a review.");
     }
-    const result = await api.createReviewAsync(token, { ratingId, score, text });
+    const result = await api.createReviewAsync(token, {ratingId, score, text});
     if (!result?.success) {
         return rejectWithValue(result?.message || "Review could not be submitted.");
     }
@@ -81,7 +91,7 @@ export const createReview = createAsyncThunk("hotels/createReview", async (
 
 export const deleteReviewGuest = createAsyncThunk("hotels/deleteReviewGuest", async (
     id,
-    { getState, rejectWithValue }
+    {getState, rejectWithValue}
 ) => {
     const guest = getState().guests.guestCurrent;
     const token = guest.token;
@@ -185,7 +195,10 @@ export const hotelSlice = createSlice({
                 state.status = "fulfilled";
                 state.reviews.push(action.payload);
                 state.hotelCurrent.score = action.payload.average
-                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? { ...h, score: action.payload.average } : h)
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? {
+                    ...h,
+                    score: action.payload.average
+                } : h)
             })
             .addCase(createReview.rejected, (state, action) => {
                 state.status = "rejected";
@@ -211,15 +224,31 @@ export const hotelSlice = createSlice({
                 state.status = "fulfilled";
                 state.reviews = state.reviews.filter((x) => x.id !== state.reviewGuest.id)
                 state.hotelCurrent.score = action.payload.average
-                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? { ...h, score: action.payload.average } : h)
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? {
+                    ...h,
+                    score: action.payload.average
+                } : h)
                 state.reviewGuest = null
             })
             .addCase(deleteReviewGuest.rejected, (state, action) => {
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })
+            .addCase(deleteHotel.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(deleteHotel.fulfilled, (state, action) => {
+                state.status = "fulfilled";
+                state.hotels = state.hotels.filter((x) => x.id !== Number(action.payload.id))
+
+            })
+            .addCase(deleteHotel.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
     }
 })
 
-export const { setHotels, setRatingId, setHotelCurrent } = hotelSlice.actions;
+export const {setHotels, setRatingId, setHotelCurrent} = hotelSlice.actions;
 export default hotelSlice.reducer

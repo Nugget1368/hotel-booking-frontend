@@ -71,6 +71,7 @@ export default class HotelsApi {
     }
     static deleteHotelAsync = async (hotelId, token) => {
         const apiUrl = import.meta.env.VITE_API_URL;
+        console.log("token in API:", token);
         try {
             let response = await fetch(apiUrl + "/hotels/" + hotelId, {
                 method: "DELETE",
