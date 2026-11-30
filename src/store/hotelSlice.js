@@ -90,7 +90,8 @@ export const deleteReviewGuest = createAsyncThunk("hotels/deleteReviewGuest", as
         return rejectWithValue(result?.message || "Review could not be submitted.");
     }
     return {
-        success: true
+        success: true,
+        average: result.average,
     };
 })
 
@@ -207,10 +208,9 @@ export const hotelSlice = createSlice({
             })
             .addCase(deleteReviewGuest.fulfilled, (state, action) => {
                 state.status = "fulfilled";
-                console.log("reviewGuest id:", state.reviewGuest.id)
-                console.log("before :", state.reviews)
                 state.reviews = state.reviews.filter((x) => x.id !== state.reviewGuest.id)
-                console.log("reviewList id:", state.reviews)
+                state.hotelCurrent.score = action.payload.average
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? {...h, score: action.payload.average} : h)
                 state.reviewGuest = null
             })
             .addCase(deleteReviewGuest.rejected, (state, action) => {
