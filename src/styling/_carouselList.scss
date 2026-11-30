@@ -36,26 +36,56 @@
 
 .carousel-list__controls {
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 
   button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     cursor: pointer;
-    padding: 0.5rem 0.75rem;
-    border: 0;
-    border-radius: 0.45rem;
-    background: colors.color(secondary);
-    color: colors.color(on-secondary);
+    min-width: 8rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid colors.color(primary);
+    border-radius: 999px;
+    background: colors.color(primary);
+    color: colors.color(on-primary);
+    font: inherit;
+    font-weight: 700;
+    box-shadow: 0 2px 6px colors.color(shadow);
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.5;
+      border-color: colors.color(border);
+      background: colors.color(secondary);
+      color: colors.color(text-muted);
+      box-shadow: none;
+    }
+
+    &:not(:disabled):hover {
+      background: colors.color(primary-hover);
+      box-shadow: 0 4px 10px colors.color(shadow);
+      transform: translateY(-1px);
     }
 
     &:focus-visible {
       outline: 2px solid colors.color(focus-ring);
       outline-offset: 2px;
+    }
+
+    &:first-child::before {
+      content: "←";
+    }
+
+    &:last-child::after {
+      content: "→";
     }
   }
 }
