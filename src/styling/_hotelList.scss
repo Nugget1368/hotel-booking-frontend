@@ -1,8 +1,37 @@
+@use "./colors";
+
 .hotel-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.25rem;
   box-sizing: border-box;
+}
+
+.hotel-list__sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0 2rem 1rem;
+
+  label {
+    font-weight: 600;
+  }
+
+  select {
+    min-width: 10rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid colors.color(border-strong);
+    border-radius: 0.45rem;
+    background: colors.color(surface);
+    color: colors.color(text);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid colors.color(focus-ring);
+      outline-offset: 2px;
+    }
+  }
 }
 
 .hotel-list__show-more {

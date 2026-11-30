@@ -37,7 +37,7 @@ const CarouselList = ({ list = [] }) => {
     return (
         <section className="carousel-list" aria-label="Carousel">
             <div
-                className="carousel-list__viewport"
+                className={`carousel-list__viewport${canScrollPrevious ? " carousel-list__viewport--can-scroll-previous" : ""}${canScrollNext ? " carousel-list__viewport--can-scroll-next" : ""}`}
                 ref={viewportRef}
                 onScroll={updateScrollState}
             >
