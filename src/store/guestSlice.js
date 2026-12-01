@@ -36,6 +36,14 @@ export const deleteGuest = createAsyncThunk("guests/deleteGuest", async (id, {ge
     return {id, result};
 })
 
+export const deleteMyProfile = createAsyncThunk("guests/deleteMyProfile", async ({rejectWithValue}) => {
+    const result = await api.deleteMyProfileAsync(MySessionStorage.getUserToken())
+    if (!result.success) {
+        return rejectWithValue(result.message || "Guest could not be deleted.");
+    }
+    return result
+})
+
 export const createGuest = createAsyncThunk("guests/createGuest", async (guest, {rejectWithValue}) => {
     const result = await api.createAccountAsync(guest);
     if (!result.success) {
