@@ -9,8 +9,6 @@ const sessionListener = createListenerMiddleware();
 sessionListener.startListening({
     actionCreator: loginGuest.fulfilled,
     effect: (action) => {
-        console.log("Login response:", action.payload.rows);
-        console.log("Token:", action.payload.rows.token);
         MySessionStorage.saveUserInfo(action.payload.rows);
         MySessionStorage.setUserToken(action.payload.rows.token.trim());
     }

@@ -16,7 +16,7 @@ export default class RatingsApi {
 
     static getReviewGuest = async (ratingId, token) => {
         const apiUrl = import.meta.env.VITE_API_URL;
-        try{
+        try {
             let response = await fetch(apiUrl + `/ratings/reviews/guest/` + ratingId, {
                 method: "GET",
                 headers: {
@@ -25,9 +25,7 @@ export default class RatingsApi {
                 },
             })
             return response.json();
-        }
-        catch(err) {
-            console.log(err);
+        } catch {
             return null;
         }
     }
@@ -44,7 +42,19 @@ export default class RatingsApi {
         return response.json();
     }
 
-    
+    static deleteReviewAdminAsync = async (token, id) => {
+        const apiUrl = import.meta.env.VITE_API_URL;
+        const response = await fetch(apiUrl + "/ratings/reviews/admin/" + id, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+            },
+        });
+        return response.json();
+    }
+
+
     static createReviewAsync = async (token, review) => {
         const apiUrl = import.meta.env.VITE_API_URL;
         const response = await fetch(apiUrl + "/ratings/review", {

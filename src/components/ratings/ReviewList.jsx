@@ -12,8 +12,6 @@ export default function ReviewList() {
     const ratingId = hotelCurrent?.ratingId;
 
 useEffect(() => {
-    console.log("useEffect körs", { hotelId, ratingId, token });
-
     if (hotelId) {
         dispatch(getReviews(hotelId));
     }

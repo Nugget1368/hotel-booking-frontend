@@ -93,9 +93,21 @@ export const deleteReviewGuest = createAsyncThunk("hotels/deleteReviewGuest", as
     id,
     {getState, rejectWithValue}
 ) => {
-    const guest = getState().guests.guestCurrent;
-    const token = guest.token;
-    const result = await api.delteReviewGuestAsync(token, id);
+    const result = await api.delteReviewGuestAsync(MySessionStorage.getUserToken(), id);
+    if (!result?.success) {
+        return rejectWithValue(result?.message || "Review could not be submitted.");
+    }
+    return {
+        success: true,
+        average: result.average,
+    };
+})
+
+export const deleteReviewAdmin = createAsyncThunk("hotels/deleteReviewAdmin", async (
+    id,
+    {rejectWithValue}
+) => {
+    const result = await api.deleteReviewAdminAsync(MySessionStorage.getUserToken(), id);
     if (!result?.success) {
         return rejectWithValue(result?.message || "Review could not be submitted.");
     }
@@ -234,6 +246,25 @@ export const hotelSlice = createSlice({
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })
+            .addCase(deleteReviewAdmin.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(deleteReviewAdmin.fulfilled, (state, action) => {
+                state.status = "fulfilled";
+                state.reviews = state.reviews.filter((x) => x.id !== action.meta.arg)
+                state.hotelCurrent.score = action.payload.average
+                state.hotels = state.hotels.map((h) => h.id === state.hotelCurrent.id ? {
+                    ...h,
+                    score: action.payload.average
+                } : h)
+                state.reviewGuest = null
+            })
+            .addCase(deleteReviewAdmin.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
+
             .addCase(deleteHotel.pending, (state) => {
                 state.status = "pending";
                 state.error = null;
