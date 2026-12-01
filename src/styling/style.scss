@@ -8,6 +8,7 @@
 @use "./carouselList";
 @use "./hotelsPage";
 @use "./reviewItem";
+@use "./accountPage";
 
 :root {
   @include colors.theme-light;
