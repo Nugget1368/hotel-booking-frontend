@@ -18,7 +18,10 @@ const Header = () => {
         <div className="main-header__spacer"></div>
         <div className="main-header__actions">
             { loggedIn ?
-            <button onClick={logout}>Log out</button> :
+            <>
+              <Link to="/profile/account">My account</Link>
+              <button onClick={logout}>Log out</button>
+            </> :
             <Link to="/profile/login">Login</Link>
             }
         </div>

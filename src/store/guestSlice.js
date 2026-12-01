@@ -36,7 +36,7 @@ export const deleteGuest = createAsyncThunk("guests/deleteGuest", async (id, {ge
     return {id, result};
 })
 
-export const deleteMyProfile = createAsyncThunk("guests/deleteMyProfile", async ({rejectWithValue}) => {
+export const deleteMyProfile = createAsyncThunk("guests/deleteMyProfile", async (_, {rejectWithValue}) => {
     const result = await api.deleteMyProfileAsync(MySessionStorage.getUserToken())
     if (!result.success) {
         return rejectWithValue(result.message || "Guest could not be deleted.");
@@ -106,6 +106,17 @@ export const guestSlice = createSlice({
                 state.guestAll = state.guestAll.filter((guest) => guest.guestId !== action.payload.id);
             })
             .addCase(deleteGuest.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
+            .addCase(deleteMyProfile.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(deleteMyProfile.fulfilled, (state) => {
+                state.status = "fulfilled";
+            })
+            .addCase(deleteMyProfile.rejected, (state, action) => {
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })

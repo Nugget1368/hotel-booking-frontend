@@ -3,6 +3,7 @@ import HotelsPage from './pages/HotelsPage'
 import { BrowserRouter as Router, Route, Routes } from 'react-router'
 import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
+import AccountPage from './pages/AccountPage'
 import Header from './components/Header'
 
 function App() {
@@ -29,6 +30,14 @@ function App() {
             <div id="App">
               <Header />
               <LoginPage />
+            </div>
+          </>
+        } />
+        <Route path="/profile/account" element={
+          <>
+            <div id="App">
+              <Header />
+              <AccountPage />
             </div>
           </>
         } />
