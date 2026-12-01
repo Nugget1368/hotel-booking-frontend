@@ -20,7 +20,7 @@ useEffect(() => {
         dispatch(getReviewGuest(ratingId));
     }
 }, [dispatch, hotelId, ratingId, token]);
-
+    console.log("test")
     const deleteReview = (id) => {
         dispatch(deleteReviewGuest(id))
     }
