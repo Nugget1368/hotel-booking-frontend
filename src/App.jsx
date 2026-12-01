@@ -49,7 +49,12 @@ function App() {
             </div>
           </>
         } />
-        <Route path="*" element={<h1>404 Not found friend...</h1>} />
+        <Route path="*" element={
+          <div id="App">
+            <Header />
+            <h1>404 Not found friend...</h1>
+          </div>
+        } />
       </Routes>
     </Router>
   )

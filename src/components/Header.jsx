@@ -15,7 +15,10 @@ const Header = () => {
 
   return (
     <header className="main-header">
-        <div className="main-header__spacer"></div>
+        <nav className="main-header__navigation" aria-label="Main navigation">
+          <button type="button" onClick={() => navigate(-1)}>Go back</button>
+          <Link to="/">Home</Link>
+        </nav>
         <div className="main-header__actions">
             { loggedIn ?
             <>
