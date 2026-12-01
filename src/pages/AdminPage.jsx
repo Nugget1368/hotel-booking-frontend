@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react"
-import Api from "../application/api"
+import {useNavigate} from "react-router";
 import UserDataItem from "../components/users/UserDataItem"
 import Slider from "../components/Slider"
 import HotelForms from "../components/forms/HotelForms"
@@ -7,7 +7,7 @@ import HotelArticle from "../components/HotelArticle"
 import HotelList from "../components/HotelList"
 import ReservationItem from "../components/reservations/ReservationItem"
 import {useSelector, useDispatch} from "react-redux";
-import {fetchGuests} from "../store/guestSlice.js";
+import {fetchGuests, getGuestRole} from "../store/guestSlice.js";
 import {fetchHotels, deleteHotel} from "../store/hotelSlice.js";
 import {fetchReservationsAll} from "../store/reservationSlice.js";
 
@@ -16,14 +16,48 @@ const AdminPage = () => {
     const {guestAll, status, error} = useSelector((state) => state.guests);
     const {hotels} = useSelector((state) => state.hotels);
     const {reservations} = useSelector((state) => state.reservations);
+    const token = useSelector((state) => state.guests.guestCurrent.token);
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [authorizedToken, setAuthorizedToken] = useState("");
 
     useEffect(() => {
-        dispatch(fetchGuests());
-        dispatch(fetchHotels());
-        dispatch(fetchReservationsAll())
-    }, [dispatch])
+        let isCurrentRequest = true;
+        setAuthorizedToken("");
 
+        if (!token) {
+            navigate("/", {replace: true});
+            return () => {
+                isCurrentRequest = false;
+            };
+        }
+
+        const verifyAdmin = async () => {
+            const action = await dispatch(getGuestRole(token));
+            if (!isCurrentRequest) {
+                return;
+            }
+
+            if (getGuestRole.fulfilled.match(action) && action.payload.role === "admin") {
+                setAuthorizedToken(token);
+                dispatch(fetchGuests());
+                dispatch(fetchHotels());
+                dispatch(fetchReservationsAll());
+            } else {
+                navigate("/", {replace: true});
+            }
+        };
+
+        verifyAdmin();
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [dispatch, navigate, token]);
+
+    if (!token || authorizedToken !== token) {
+        return null;
+    }
 
     return (
         <>
