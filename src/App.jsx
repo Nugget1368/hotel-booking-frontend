@@ -8,7 +8,7 @@ import Header from './components/Header'
 
 function App() {
   return (
-    <Router>
+    <Router basename="/hotel-booking-frontend">
       <Routes>
         <Route path="/" element={<>
           <div id="App">
