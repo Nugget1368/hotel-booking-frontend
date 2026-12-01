@@ -3,6 +3,7 @@ import HotelsPage from './pages/HotelsPage'
 import { BrowserRouter as Router, Route, Routes } from 'react-router'
 import LoginPage from './pages/LoginPage'
 import AdminPage from './pages/AdminPage'
+import AccountPage from './pages/AccountPage'
 import Header from './components/Header'
 
 function App() {
@@ -32,6 +33,14 @@ function App() {
             </div>
           </>
         } />
+        <Route path="/profile/account" element={
+          <>
+            <div id="App">
+              <Header />
+              <AccountPage />
+            </div>
+          </>
+        } />
         <Route path="/admin/dashboard" element={
           <>
             <div id="App">
@@ -40,7 +49,12 @@ function App() {
             </div>
           </>
         } />
-        <Route path="*" element={<h1>404 Not found friend...</h1>} />
+        <Route path="*" element={
+          <div id="App">
+            <Header />
+            <h1>404 Not found friend...</h1>
+          </div>
+        } />
       </Routes>
     </Router>
   )

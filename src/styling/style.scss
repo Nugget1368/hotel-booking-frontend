@@ -5,7 +5,10 @@
 @use "./hotelList";
 @use "./slider";
 @use "./bookingForm";
+@use "./carouselList";
 @use "./hotelsPage";
+@use "./reviewItem";
+@use "./accountPage";
 
 :root {
   @include colors.theme-light;
@@ -186,9 +189,9 @@ h4 {
 }
 
 article,
-header {
+header, section {
   box-sizing: border-box;
-  padding: 0rem 1rem;
+  padding: 0.5rem 1rem;
 }
 
 ul {

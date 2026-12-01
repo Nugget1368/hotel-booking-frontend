@@ -1,20 +1,28 @@
 import {createSlice, createAsyncThunk} from "@reduxjs/toolkit";
 import api from "../application/api.js";
+import {MySessionStorage} from "../application/localStorage.js";
 
 const initialGuest = {
+    guestId: null,
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
     token: ""
 };
-const initialState = {
-    guestCurrent: initialGuest,
+const initialState = () => ({
+    guestCurrent: {
+        ...initialGuest,
+        ...(MySessionStorage.getUserInfo() ?? {}),
+        token: MySessionStorage.getUserToken() ?? ""
+    },
     guestAll: [],
     guestRole: "",
     status: "idle",
     error: null,
-}
+});
+
+export const selectIsLoggedIn = (state) => Boolean(state.guests.guestCurrent.token);
 
 export const fetchGuests = createAsyncThunk("guests/fetchGuests", async (_, {getState}) => {
     return await api.getAllGuestsAsync(getState().guests.guestCurrent.token);
@@ -26,6 +34,14 @@ export const deleteGuest = createAsyncThunk("guests/deleteGuest", async (id, {ge
         return rejectWithValue(result.message || "Guest could not be deleted.");
     }
     return {id, result};
+})
+
+export const deleteMyProfile = createAsyncThunk("guests/deleteMyProfile", async (_, {rejectWithValue}) => {
+    const result = await api.deleteMyProfileAsync(MySessionStorage.getUserToken())
+    if (!result.success) {
+        return rejectWithValue(result.message || "Guest could not be deleted.");
+    }
+    return result
 })
 
 export const createGuest = createAsyncThunk("guests/createGuest", async (guest, {rejectWithValue}) => {
@@ -90,6 +106,17 @@ export const guestSlice = createSlice({
                 state.guestAll = state.guestAll.filter((guest) => guest.guestId !== action.payload.id);
             })
             .addCase(deleteGuest.rejected, (state, action) => {
+                state.status = "rejected";
+                state.error = action.payload || action.error.message;
+            })
+            .addCase(deleteMyProfile.pending, (state) => {
+                state.status = "pending";
+                state.error = null;
+            })
+            .addCase(deleteMyProfile.fulfilled, (state) => {
+                state.status = "fulfilled";
+            })
+            .addCase(deleteMyProfile.rejected, (state, action) => {
                 state.status = "rejected";
                 state.error = action.payload || action.error.message;
             })

@@ -33,6 +33,23 @@ export default class GuestsApi {
         }
     }
 
+    static deleteMyProfileAsync = async (token) => {
+        const apiUrl = import.meta.env.VITE_API_URL;
+        try {
+            let response = await fetch(apiUrl + `/guests/`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            return response.json();
+        }
+        catch {
+            return { success: false };
+        }
+    }
+
     static createAccountAsync = async (data) => {
         const apiUrl = import.meta.env.VITE_API_URL;
         try {

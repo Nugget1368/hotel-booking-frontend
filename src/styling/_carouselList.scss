@@ -1,0 +1,91 @@
+@use "./colors";
+
+.carousel-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.carousel-list__viewport {
+  width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.carousel-list__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min(100%, 15rem), 1fr);
+  gap: 0.25rem;
+}
+
+.carousel-list__slide {
+  display: flex;
+  min-width: 0;
+  scroll-snap-align: start;
+
+  > * {
+    flex: 1;
+  }
+}
+
+.carousel-list__controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    min-width: 8rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid colors.color(primary);
+    border-radius: 999px;
+    background: colors.color(primary);
+    color: colors.color(on-primary);
+    font: inherit;
+    font-weight: 700;
+    box-shadow: 0 2px 6px colors.color(shadow);
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+
+    &:disabled {
+      cursor: not-allowed;
+      border-color: colors.color(border);
+      background: colors.color(secondary);
+      color: colors.color(text-muted);
+      box-shadow: none;
+    }
+
+    &:not(:disabled):hover {
+      background: colors.color(primary-hover);
+      box-shadow: 0 4px 10px colors.color(shadow);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid colors.color(focus-ring);
+      outline-offset: 2px;
+    }
+
+    &:first-child::before {
+      content: "←";
+    }
+
+    &:last-child::after {
+      content: "→";
+    }
+  }
+}

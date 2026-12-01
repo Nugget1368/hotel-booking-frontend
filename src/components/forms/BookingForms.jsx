@@ -6,12 +6,14 @@ import CreateAccountForm from "./CreateAccountForm.jsx"
 import ReservationForm from "./ReservationForm.jsx"
 import HotelArticle from "../HotelArticle.jsx";
 import { fetchHotelById, setHotelCurrent } from "../../store/hotelSlice.js";
+import ReviewList from "../ratings/ReviewList.jsx";
+import { selectIsLoggedIn } from "../../store/guestSlice.js";
 
 
 export default function BookingForms() {
     const guestCurrent = useSelector((state) => state.guests.guestCurrent);
-    const loggedIn = Boolean(guestCurrent.token);
-    const {hotelCurrent: hotel, status, error} = useSelector((state) => state.hotels);
+    const loggedIn = useSelector(selectIsLoggedIn);
+    const { hotelCurrent, hotels, status, error } = useSelector((state) => state.hotels);
     const [formData, setFormData] = useState({
         firstName: "",
         lastName: "",
@@ -50,12 +52,23 @@ export default function BookingForms() {
     }, [loggedIn, guestCurrent.firstName, guestCurrent.lastName, guestCurrent.email, guestCurrent.phone]);
 
     useEffect(() => {
-        if (hotelId !== null) {
+        if (hotelId === null) {
+            dispatch(setHotelCurrent({}));
+            return;
+        }
+
+        const current = hotels.find((hotel) => hotel.id === hotelId);
+        if (current) {
+            dispatch(setHotelCurrent(current));
+        } else if (hotels.length === 0) {
             dispatch(fetchHotelById(hotelId));
         } else {
             dispatch(setHotelCurrent({}));
         }
-    }, [dispatch, hotelId])
+        return () =>{
+            dispatch(setHotelCurrent(null))
+        }
+    }, [dispatch, hotelId, hotels]);
 
     const CreateReservation = async (e) => {
         e.preventDefault();
@@ -63,7 +76,6 @@ export default function BookingForms() {
             ...formData,
             ...(hotelId !== null ? { hotelId } : {})
         };
-        ///TODO: Move this to backend
         Object.keys(data).forEach(key => data[key] === "" ? data[key] = null : data[key]);
         let response;
         loggedIn ? response = await api.createUserReservationAsync(guestCurrent.token, data) : response = await api.createGuestReservationAsync(data);
@@ -102,9 +114,13 @@ export default function BookingForms() {
                             />
                         </fieldset>
                     </form>
-                    <HotelArticle showDetails hotel={hotel}/>
+                    <HotelArticle showDetails hotel={hotelCurrent} />
                     {status === "rejected" && error && <p role="alert">{error}</p>}
                 </div>
+            </article>
+            <article>
+                <h2>Reviews</h2>
+                <ReviewList />
             </article>
         </>
     );

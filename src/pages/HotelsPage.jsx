@@ -1,15 +1,21 @@
-import {Link} from "react-router";
-import ReservationsList from "../components/reservations/ReservationsList"
-import {useEffect} from "react"
+import { Link } from "react-router";
+import Reservation from "../components/reservations/Reservation"
+import Card from "../components/Card"
+import { useEffect } from "react"
 import HotelArticle from "../components/HotelArticle"
-import HotelList from "../components/HotelList"
-import {useSelector, useDispatch} from "react-redux";
-import {fetchHotels} from "../store/hotelSlice.js";
-import {fetchUserReservations} from "../store/reservationSlice.js";
+import SortableHotelList from "../components/SortableHotelList"
+import { useSelector, useDispatch } from "react-redux";
+import { fetchHotels } from "../store/hotelSlice.js";
+import { fetchUserReservations } from "../store/reservationSlice.js";
+import CarouselList from "../components/CarouselList.jsx";
 
 const HotelsPage = () => {
-    const {hotels, hotelCurrent, status, error} = useSelector((state) => state.hotels);
-    const {reservations} = useSelector((state) => state.reservations);
+    const { hotels, hotelCurrent, status, error } = useSelector((state) => state.hotels);
+    const { reservations } = useSelector((state) => state.reservations);
+    const topRatedHotels = [...hotels].sort(
+        (a, b) => Number(b.score ?? 0) - Number(a.score ?? 0)
+    );
+    const recommendedHotels = [...hotels].slice(-7);
     const token = useSelector((state) => state.guests.guestCurrent.token);
     let dispatch = useDispatch();
 
@@ -25,25 +31,72 @@ const HotelsPage = () => {
     return (
         <>
             {token && reservations && reservations.length > 0 &&
-                <div className="my-reservations">
-                    <h2>My Reservations</h2>
-                    <ReservationsList reservations={reservations}/>
-                </div>
-            }
-            <HotelList>
-                {status === "pending" ? <div><p>Loading...</p></div> :
-                    status === "error" ? <div>An error has occurred</div> :
-                        hotels && hotels.map((hotel, index) => (
-                            <HotelArticle
-                                key={`hotel-${hotel.hotelId || index}`}
-                                hotel={hotel}
+                <section className="my-reservations">
+                    <header>
+                        <h3>My Reservations</h3>
+                    </header>
+                    <CarouselList
+                        list={reservations.map((reservation, index) => (
+                            <Card
+                                as="article"
+                                key={reservation.reservationId || index}
                             >
-                                <Link className="btn btn--primary" to={`/booking?hotelId=${hotel.id}`}>Book
-                                    This</Link>
-                            </HotelArticle>
-                        ))
-                }
-            </HotelList>
+                                <div className="column">
+                                    <Reservation reservation={reservation} />
+                                </div>
+                            </Card>
+                        ))}
+                    />
+                </section>
+            }
+            <section>
+                <header>
+                    <h3>Top Rated</h3>
+                </header>
+                <CarouselList
+                    list={topRatedHotels.map((hotel, index) => (
+                        <HotelArticle
+                            key={`hotel-${hotel.hotelId || index}`}
+                            hotel={hotel}
+                        >
+                            <Link className="btn btn--primary" to={`/booking?hotelId=${hotel.id}`}>Book
+                                This</Link>
+                        </HotelArticle>
+                    ))}
+                />
+            </section>
+            <section>
+                <header>
+                    <h3>Our Recomendations</h3>
+                </header>
+                <CarouselList
+                    list={recommendedHotels.map((hotel, index) => (
+                        <HotelArticle
+                            key={`hotel-${hotel.hotelId || index}`}
+                            hotel={hotel}
+                        >
+                            <Link className="btn btn--primary" to={`/booking?hotelId=${hotel.id}`}>Book
+                                This</Link>
+                        </HotelArticle>
+                    ))}
+                />
+            </section>
+            <section>
+                <SortableHotelList
+                    hotels={hotels}
+                    status={status}
+                    renderHotel={(hotel, index) => (
+                        <HotelArticle
+                            key={`hotel-${hotel.hotelId || index}`}
+                            hotel={hotel}
+                        >
+                            <Link className="btn btn--primary" to={`/booking?hotelId=${hotel.id}`}>
+                                Book This
+                            </Link>
+                        </HotelArticle>
+                    )}
+                />
+            </section>
         </>
     )
 }

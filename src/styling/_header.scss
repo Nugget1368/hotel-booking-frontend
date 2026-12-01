@@ -18,16 +18,24 @@
   box-shadow: 0 4px 14px colors.color(shadow);
 }
 
-.main-header__spacer {
-  flex: 1 1 auto;
-}
-
+.main-header__navigation,
 .main-header__actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  justify-content: flex-end;
+  gap: 0.75rem;
+}
 
+.main-header__navigation {
+  justify-content: flex-start;
+}
+
+.main-header__actions {
+  justify-content: flex-end;
+}
+
+.main-header__navigation,
+.main-header__actions {
   > a,
   > button {
     display: inline-flex;

@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react"
-import Api from "../application/api"
+import {useNavigate} from "react-router";
 import UserDataItem from "../components/users/UserDataItem"
 import Slider from "../components/Slider"
 import HotelForms from "../components/forms/HotelForms"
@@ -7,23 +7,64 @@ import HotelArticle from "../components/HotelArticle"
 import HotelList from "../components/HotelList"
 import ReservationItem from "../components/reservations/ReservationItem"
 import {useSelector, useDispatch} from "react-redux";
-import {fetchGuests} from "../store/guestSlice.js";
-import {fetchHotels} from "../store/hotelSlice.js";
+import {fetchGuests, getGuestRole} from "../store/guestSlice.js";
+import {fetchHotels, deleteHotel, setHotelCurrent} from "../store/hotelSlice.js";
 import {fetchReservationsAll} from "../store/reservationSlice.js";
+import ReviewListAdmin from "../components/ratings/ReviewListAdmin.jsx";
 
 const AdminPage = () => {
 
     const {guestAll, status, error} = useSelector((state) => state.guests);
-    const {hotels} = useSelector((state) => state.hotels);
+    const {hotels, hotelCurrent} = useSelector((state) => state.hotels);
     const {reservations} = useSelector((state) => state.reservations);
+    const token = useSelector((state) => state.guests.guestCurrent.token);
     const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [authorizedToken, setAuthorizedToken] = useState("");
+    const [reviews, setReviews] = useState([]);
+
+    const getReviews = async (id) => {
+        const hotel = hotels.find((hotel) => hotel.id === id);
+        dispatch(setHotelCurrent(hotel));
+    }
 
     useEffect(() => {
-        dispatch(fetchGuests());
-        dispatch(fetchHotels());
-        dispatch(fetchReservationsAll())
-    }, [dispatch])
+        let isCurrentRequest = true;
+        setAuthorizedToken("");
 
+        if (!token) {
+            navigate("/", {replace: true});
+            return () => {
+                isCurrentRequest = false;
+            };
+        }
+
+        const verifyAdmin = async () => {
+            const action = await dispatch(getGuestRole(token));
+            if (!isCurrentRequest) {
+                return;
+            }
+
+            if (getGuestRole.fulfilled.match(action) && action.payload.role === "admin") {
+                setAuthorizedToken(token);
+                dispatch(fetchGuests());
+                dispatch(fetchHotels());
+                dispatch(fetchReservationsAll());
+            } else {
+                navigate("/", {replace: true});
+            }
+        };
+
+        verifyAdmin();
+
+        return () => {
+            isCurrentRequest = false;
+        };
+    }, [dispatch, navigate, token]);
+
+    if (!token || authorizedToken !== token) {
+        return null;
+    }
 
     return (
         <>
@@ -52,8 +93,14 @@ const AdminPage = () => {
                                         hotel={hotel}
                                         showDetails
                                     >
+                                        <button className={"btn btn--primary"} onClick={() => getReviews(hotel.id)}>Get
+                                            Reviews
+                                        </button>
                                         <button className="btn btn--warning">Edit</button>
-                                        <button className="btn btn--danger">Delete</button>
+                                        <button className="btn btn--danger"
+                                                onClick={() => dispatch(deleteHotel(hotel.id))}>Delete
+                                        </button>
+
                                     </HotelArticle>
                                 )
                             })
@@ -61,6 +108,13 @@ const AdminPage = () => {
                             <p>No hotels found.</p>
                         }
                     </HotelList>
+                </article>
+                <article>
+                    <h3>Reviews</h3>
+                    {hotelCurrent && hotelCurrent.id ?
+                        <ReviewListAdmin/>
+                        :
+                        <p>no revies found.</p>}
                 </article>
             </section>
             <section>
